@@ -37,7 +37,45 @@ This project showcases the power of ERNIE's advanced natural language understand
 
 ## 🚀 Quick Start
 
-### Local Demo (ERNIE + Mock AWS)
+### 📊 Note on ERNIE Integration
+
+The demos are fully deployed and functional. Live ERNIE inference via Baidu Qianfan is pending subscription activation and becomes active automatically once an API key is configured—no code changes required.
+
+### 🌐 Public Demo Solutions (Recommended for Judges)
+
+**LIVE DEMO URLS:**
+- **Solution A Static Demo URL:** http://allsensesai-solution-a-8568.s3-website-us-east-1.amazonaws.com
+- **Solution B Static Demo URL:** http://allsensesai-solution-b-3207.s3-website-us-east-1.amazonaws.com
+
+*Note: S3 static website endpoints are HTTP-only by design. For HTTPS, CloudFront distribution would be required.*
+
+We've created **two separate public demo solutions** for comprehensive evaluation:
+
+#### Solution A: Production-like Architecture
+```powershell
+# Deploy full-scale production architecture
+.\deploy-solution-a.ps1 -ERNIEApiKey "your-baidu-ai-studio-key"
+
+# Features: S3 + CloudFront + API Gateway + Lambda + DynamoDB
+# Perfect for: Production evaluation, scalability testing
+```
+
+#### Solution B: Minimal Architecture  
+```powershell
+# Deploy lightweight minimal architecture
+.\deploy-solution-b.ps1 -ERNIEApiKey "your-baidu-ai-studio-key"
+
+# Features: Lambda Function URL with built-in demo page
+# Perfect for: Quick testing, cost-effective deployment
+```
+
+#### Test Both Solutions
+```powershell
+# Validate both deployments
+.\test-both-solutions.ps1
+```
+
+### 💻 Local Demo (ERNIE + Mock AWS)
 
 1. **Setup Environment**
    ```bash
@@ -47,8 +85,11 @@ This project showcases the power of ERNIE's advanced natural language understand
 
 2. **Configure ERNIE API**
    ```bash
-   # Create .env file
-   echo "AI_STUDIO_API_KEY=your_baidu_ai_studio_token" > .env
+   # Copy the example file
+   cp .env.example .env
+   
+   # Edit .env and add your API key
+   # AI_STUDIO_API_KEY=your_baidu_ai_studio_token
    ```
 
 3. **Run Demo**
@@ -61,34 +102,64 @@ This project showcases the power of ERNIE's advanced natural language understand
    - Test with 3 pre-built scenarios
    - Watch ERNIE analyze multi-signal context in real-time
 
+### Fix "Invalid API Key" Error
+
+If you see "Authentication failed - invalid API key":
+
+1. **Check .env file location**: Place your API key in either:
+   - `AllSensesAI-ERNIE/.env` (project root)
+   - `AllSensesAI-ERNIE/ernie-allsenses/.env` (ERNIE directory)
+
+2. **Use exact variable names**:
+   ```bash
+   AI_STUDIO_API_KEY=your_actual_key_here
+   # Alternative names also supported:
+   # BAIDU_API_KEY=your_key_here
+   # QIANFAN_API_KEY=your_key_here
+   ```
+
+3. **Restart Flask after editing .env**:
+   ```bash
+   # Stop the server (Ctrl+C) then restart:
+   python src/demo_app.py
+   ```
+
+4. **Quick setup command**:
+   ```bash
+   pip install -r ernie-allsenses/requirements.txt
+   python run-demo.py
+   ```
+
+5. **Check ERNIE status**: Visit http://localhost:5000/api/ernie-status to see:
+   - Current mode (live/mock)
+   - API key status
+   - Last HTTP response code
+
+**Note**: The demo automatically switches to mock mode if no valid API key is found, so it will always work for presentations!
+
 ### Cloud Deployment (ERNIE + AWS)
 
-1. **Deploy Infrastructure**
-   ```bash
-   aws cloudformation deploy \
-     --template-file infrastructure/allsense-clean-core.yaml \
-     --stack-name allsenses-ernie \
-     --capabilities CAPABILITY_IAM
-   ```
+Choose between two deployment architectures:
 
-2. **Deploy Lambda Function**
-   ```bash
-   # Package and deploy ERNIE-powered Lambda
-   zip -r allsenses-ernie.zip allsenseai-production-ready.py
-   aws lambda update-function-code \
-     --function-name AllSensesEmergencyHandler \
-     --zip-file fileb://allsenses-ernie.zip
-   ```
+#### Option 1: Solution A (Production-like)
+```bash
+# Deploy comprehensive architecture
+.\deploy-solution-a.ps1 -ERNIEApiKey "your-baidu-token"
 
-3. **Configure Environment Variables**
-   ```bash
-   aws lambda update-function-configuration \
-     --function-name AllSensesEmergencyHandler \
-     --environment Variables='{
-       "AI_STUDIO_API_KEY":"your_baidu_token",
-       "ERNIE_MODEL":"ernie-4.5-turbo-128k-preview"
-     }'
-   ```
+# Includes: S3 + CloudFront + API Gateway + Lambda + DynamoDB
+# Best for: Production evaluation, full feature testing
+```
+
+#### Option 2: Solution B (Minimal)
+```bash
+# Deploy minimal architecture  
+.\deploy-solution-b.ps1 -ERNIEApiKey "your-baidu-token"
+
+# Includes: Lambda Function URL with built-in demo
+# Best for: Quick testing, cost-effective deployment
+```
+
+Both solutions support mock mode (no API key required) and include comprehensive testing scripts.
 
 ## 🎯 Demo Scenarios
 
